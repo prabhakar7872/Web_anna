@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traffic Analysis & Ad Campaign Business Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a25;
+    --border: #2a2a3f;
+    --accent: #00e5ff;
+    --green: #00ff88;
+    --yellow: #ffcc00;
+    --red: #ff4d6d;
+    --purple: #b06cff;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    padding: 60px 20px 40px;
+    text-align: center;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: linear-gradient(90deg, rgba(0,229,255,0.15), rgba(176,108,255,0.15));
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 16px; max-width: 600px; margin: 0 auto; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 24px 20px 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    scrollbar-width: none;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  /* SECTIONS */
+  .section { display: none; padding: 30px 20px 60px; max-width: 1100px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .section-title span { color: var(--accent); }
+  .section-subtitle { color: var(--muted); font-size: 14px; margin-bottom: 30px; }
+
+  /* CARDS */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(0,229,255,0.3); }
+
+  .card-icon { font-size: 28px; margin-bottom: 12px; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* METRIC CARDS */
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .metric-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; font-family: 'Space Mono', monospace; margin-bottom: 8px; }
+  .metric-value { font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+  .metric-desc { font-size: 11px; color: var(--muted); }
+
+  /* FORMULA BOX */
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+  }
+  .formula span { color: var(--text); }
+
+  /* CALCULATOR */
+  .calc-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 20px;
+  }
+  .calc-box h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+
+  .input-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-family: 'Space Mono', monospace; }
+  .input-group input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'Outfit', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .input-group input:focus { outline: none; border-color: var(--accent); }
+
+  .calc-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    transition: opacity 0.2s;
+  }
+  .calc-btn:hover { opacity: 0.85; }
+
+  .results { display: none; margin-top: 24px; }
+  .results.show { display: grid; }
+  .results { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+  .result-item {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .result-label { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .result-value { font-size: 22px; font-weight: 800; }
+
+  /* STRATEGY LIST */
+  .strategy-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  .strategy-item:hover { border-color: rgba(0,229,255,0.3); }
+  .strategy-num {
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    color: #000;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; flex-shrink: 0;
+  }
+  .strategy-content h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .strategy-content p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-left: 8px;
+  }
+  .badge-green { background: rgba(0,255,136,0.15); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+  .badge-yellow { background: rgba(255,204,0,0.15); color: var(--yellow); border: 1px solid rgba(255,204,0,0.3); }
+  .badge-red { background: rgba(255,77,109,0.15); color: var(--red); border: 1px solid rgba(255,77,109,0.3); }
+  .badge-purple { background: rgba(176,108,255,0.15); color: var(--purple); border: 1px solid rgba(176,108,255,0.3); }
+
+  /* TRAFFIC CHART */
+  .bar-chart { margin: 20px 0; }
+  .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .bar-label { font-size: 12px; color: var(--muted); width: 100px; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; background: var(--surface); border-radius: 4px; height: 24px; overflow: hidden; }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex; align-items: center; padding-left: 10px;
+    font-size: 11px; font-weight: 700;
+    animation: fillBar 1s ease forwards;
+  }
+  @keyframes fillBar { from { width: 0 !important; } }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(176,108,255,0.08));
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .highlight h4 { color: var(--accent); font-size: 14px; margin-bottom: 8px; }
+  .highlight p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--surface);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ANIMATED COUNTER */
+  .pulse { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* SECTION ANIMATION */
+  .section.active { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">📊 Complete Business + Digital Marketing Guide</div>
+  <h1>Traffic Analysis &<br><span>Ad Campaign</span> Blueprint</h1>
+  <p>Business idea se lekar website traffic, ROI, CPC, CTR, CAC — sab kuch ek jagah. Web programming projects ke saath.</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('business')">💡 Business Idea</button>
+  <button class="tab" onclick="showTab('traffic')">📈 Traffic Analysis</button>
+  <button class="tab" onclick="showTab('adcampaign')">🎯 Ad Campaign</button>
+  <button class="tab" onclick="showTab('metrics')">📐 CPC/CTR/CAC</button>
+  <button class="tab" onclick="showTab('calculator')">🧮 ROI Calculator</button>
+  <button class="tab" onclick="showTab('website')">🌐 Website Growth</button>
+  <button class="tab" onclick="showTab('projects')">💻 Web Projects</button>
+</div>
+
+<!-- ======================== BUSINESS IDEA ======================== -->
+<div class="section active" id="business">
+  <div class="section-title">💡 Traffic Analysis <span>Business Idea</span></div>
+  <div class="section-subtitle">Kya business model ho sakta hai traffic analysis ke around</div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon">🏢</div>
+      <h3>Agency Model</h3>
+      <p>Chhote businesses ko traffic analysis, SEO audit, aur ad campaign manage karke monthly retainer lo. ₹15k–₹80k/month per client.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛠️</div>
+      <h3>SaaS Tool</h3>
+      <p>Website traffic dashboard bana jo Google Analytics se better ho. Small business ke liye affordable. ₹999–₹4999/month subscription.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎓</div>
+      <h3>Training + Consulting</h3>
+      <p>Businesses ko sikhao apna traffic analyze karna. Workshop + 1:1 consulting combo. ₹5k–₹25k per project.</p>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <h4>🎯 Best Entry Point for Beginners</h4>
+    <p>Freelance traffic analyst bano. Pehle 3 clients free karo, case studies banao, phir ₹20k+/month easily charge kar sakte ho. Tools: Google Analytics 4, Search Console, SEMrush free tier.</p>
+  </div>
+
+  <div class="section-title" style="font-size:18px; margin-top:24px;">Target Customers <span>kaun hain?</span></div>
+  <div class="grid-2">
+    <div class="strategy-item">
+      <div class="strategy-num">1</div>
+      <div class="strategy-content">
+        <h4>E-commerce Stores <span class="badge badge-green">High Value</span></h4>
+        <p>Shopify/WooCommerce wale traffic aur conversions samajhna chahte hain. Budget hota hai aur ROI clearly dikhta hai.</p>
+      </div>
+    </div>
+    <div class="strategy-item">
+      <div class="strategy-num">2</div>
+      <div class="strategy-content">
+        <h4>Local Service Businesses <span class="badge badge-yellow">Easy Sell</span></h4>
+        <p>Doctor, lawyer, salon, restaurant — sab Google par aana chahte hain. Simple service, recurring work.</p>
+      </div>
+    </div>
+    <div class="strategy-item">
+      <div class="strategy-num">3</div>
+      <div class="strategy-content">
+        <h4>Startups <span class="badge badge-purple">Growth Stage</span></h4>
+        <p>Funding ke baad growth chahiye. Performance marketing + analytics ka package sell karo.</p>
+      </div>
+    </div>
+    <div class="strategy-item">
+      <div class="strategy-num">4</div>
+      <div class="strategy-content">
+        <h4>Content Creators / Blogs <span class="badge badge-yellow">Volume Play</span></h4>
+        <p>Traffic monetize karna chahte hain. AdSense optimization + affiliate strategy.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== TRAFFIC ANALYSIS ======================== -->
+<div class="section" id="traffic">
+  <div class="section-title">📈 Traffic <span>Analysis</span></div>
+  <div class="section-subtitle">Website traffic ke 5 main sources aur unka analysis</div>
+
+  <div class="bar-chart">
+    <div class="bar-row">
+      <div class="bar-label">Organic Search</div>
+      <div class="bar-track"><div class="bar-fill" style="width:65%; background: linear-gradient(90deg,#00e5ff,#007bff); color:#000;">65% — Best ROI</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Direct</div>
+      <div class="bar-track"><div class="bar-fill" style="width:15%; background: linear-gradient(90deg,#b06cff,#7b2fff); color:#fff;">15%</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Social Media</div>
+      <div class="bar-track"><div class="bar-fill" style="width:10%; background: linear-gradient(90deg,#ff4d6d,#c91e4a); color:#fff;">10%</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Paid Ads</div>
+      <div class="bar-track"><div class="bar-fill" style="width:7%; background: linear-gradient(90deg,#ffcc00,#e6a800); color:#000;">7%</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Referral</div>
+      <div class="bar-track"><div class="bar-fill" style="width:3%; background: linear-gradient(90deg,#00ff88,#00b85e); color:#000;">3%</div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title" style="font-size:18px;">Key Traffic <span>Metrics</span></div>
+
+  <div class="grid-4">
+    <div class="metric-card">
+      <div class="metric-label">Bounce Rate</div>
+      <div class="metric-value" style="color:var(--yellow)">40–60%</div>
+      <div class="metric-desc">Acceptable range. <40% = Great</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Avg. Session</div>
+      <div class="metric-value" style="color:var(--green)">2–3 min</div>
+      <div class="metric-desc">Higher = more engagement</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Pages/Session</div>
+      <div class="metric-value" style="color:var(--accent)">3–5</div>
+      <div class="metric-desc">Ideal for content sites</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Conversion Rate</div>
+      <div class="metric-value" style="color:var(--purple)">2–5%</div>
+      <div class="metric-desc">E-commerce average</div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <h4>🔧 Tools Jo Use Karo</h4>
+    <p><strong style="color:var(--text)">Free:</strong> Google Analytics 4, Google Search Console, Hotjar (heatmaps), Ubersuggest<br>
+    <strong style="color:var(--text)">Paid:</strong> SEMrush, Ahrefs, SimilarWeb, Mixpanel — ₹3,000–₹15,000/month range mein aate hain.</p>
+  </div>
+</div>
+
+<!-- ======================== AD CAMPAIGN ======================== -->
+<div class="section" id="adcampaign">
+  <div class="section-title">🎯 Ad Campaign <span>Strategy</span></div>
+  <div class="section-subtitle">Effective ad campaign kaise banao — step by step</div>
+
+  <div class="strategy-item">
+    <div class="strategy-num">1</div>
+    <div class="strategy-content">
+      <h4>Define Your Goal (Objective)</h4>
+      <p>Awareness (brand jaanna), Consideration (website visit, video views), ya Conversion (purchase, lead)? Goal se hi platform aur budget decide hota hai.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">2</div>
+    <div class="strategy-content">
+      <h4>Audience Targeting</h4>
+      <p>Age, location, interest, behavior, lookalike audiences. Jitna narrow targeting, utna better CPC. Facebook/Instagram pe detailed targeting available hai.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">3</div>
+    <div class="strategy-content">
+      <h4>Ad Creative (Copy + Visual)</h4>
+      <p>Hook pehle 3 seconds mein honi chahiye. Problem-Solution format, social proof, aur clear CTA (Call To Action). Test karo: A/B testing karo minimum 2 creatives se.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">4</div>
+    <div class="strategy-content">
+      <h4>Landing Page Optimization</h4>
+      <p>Ad se landing page ka message match karna chahiye. Fast loading (under 3 seconds), mobile friendly, clear CTA button above the fold.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">5</div>
+    <div class="strategy-content">
+      <h4>Budget & Bidding Strategy</h4>
+      <p>Shuru karo ₹500–₹1000/day se. Automatic bidding se start karo, phir manual CPC pe shift karo jab data aa jaye. Minimum 7 din test karo.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">6</div>
+    <div class="strategy-content">
+      <h4>Monitor & Optimize</h4>
+      <p>Har 2-3 din mein check karo. Jo ad spend waste kar raha hai usse band karo. CTR &lt;1% ho to creative change karo. CPC zyada ho to targeting narrow karo.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title" style="font-size:18px;">Platform <span>Comparison</span></div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Platform</th><th>Best For</th><th>Avg CPC (India)</th><th>Strength</th></tr>
+      <tr><td>Google Ads</td><td>High Intent Buyers</td><td style="color:var(--yellow)">₹15–₹60</td><td>Search intent, best conversions</td></tr>
+      <tr><td>Facebook/Instagram</td><td>Brand Awareness, E-com</td><td style="color:var(--green)">₹3–₹20</td><td>Detailed targeting, visual ads</td></tr>
+      <tr><td>YouTube Ads</td><td>Brand Building</td><td style="color:var(--accent)">₹0.50–₹5 (CPV)</td><td>Video storytelling, reach</td></tr>
+      <tr><td>LinkedIn Ads</td><td>B2B, HR, SaaS</td><td style="color:var(--red)">₹100–₹300</td><td>Professional targeting</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ======================== METRICS ======================== -->
+<div class="section" id="metrics">
+  <div class="section-title">📐 CPC · CTR · CAC <span>Explained</span></div>
+  <div class="section-subtitle">Har metric ka matlab, formula, aur healthy benchmark</div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">💰</div>
+      <h3>CPC — Cost Per Click</h3>
+      <p>Ek click karne ke liye kitna paisa kharch hua. Kam CPC = zyada traffic same budget mein.</p>
+      <div class="formula">CPC = <span>Total Ad Spend ÷ Total Clicks</span></div>
+      <p style="font-size:12px; color:var(--muted)">Good CPC: Google ₹10–40, Facebook ₹5–15 (India)</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">👆</div>
+      <h3>CTR — Click Through Rate</h3>
+      <p>100 logon ne ad dekha, kitno ne click kiya? High CTR = relevant, attractive ad.</p>
+      <div class="formula">CTR = <span>(Clicks ÷ Impressions) × 100</span></div>
+      <p style="font-size:12px; color:var(--muted)">Good CTR: Search &gt;3%, Display &gt;0.35%, Social &gt;1%</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎣</div>
+      <h3>CAC — Customer Acquisition Cost</h3>
+      <p>Ek naya customer banane mein total kitna laga (ads + tools + time sab milake).</p>
+      <div class="formula">CAC = <span>Total Marketing Spend ÷ New Customers</span></div>
+      <p style="font-size:12px; color:var(--muted)">Rule: LTV (customer lifetime value) &gt; 3× CAC hona chahiye</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h3>ROI — Return on Investment</h3>
+      <p>Marketing mein lagaya paisa kitna wapas aaya? Positive ROI = profitable campaign.</p>
+      <div class="formula">ROI = <span>((Revenue - Cost) ÷ Cost) × 100</span></div>
+      <p style="font-size:12px; color:var(--muted)">Good ROI: &gt;300% for digital ads is solid</p>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <h4>🔗 Sab metrics ka connection kaise samjhe</h4>
+    <p>
+      <strong style="color:var(--text)">High Impressions + Low CTR</strong> → Ad creative weak hai, change karo<br>
+      <strong style="color:var(--text)">High CTR + Low Conversions</strong> → Landing page problem hai<br>
+      <strong style="color:var(--text)">Low CPC + High CAC</strong> → Wrong audience target ho raha hai<br>
+      <strong style="color:var(--text)">Positive ROI</strong> → Scale karo! Budget badao.
+    </p>
+  </div>
+
+  <div class="section-title" style="font-size:18px; margin-top:24px;">Additional <span>Metrics</span></div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Metric</th><th>Full Form</th><th>Formula</th><th>What It Tells</th></tr>
+      <tr><td style="color:var(--accent)">CPM</td><td>Cost per 1000 impressions</td><td>Spend ÷ Impressions × 1000</td><td>Brand awareness efficiency</td></tr>
+      <tr><td style="color:var(--green)">ROAS</td><td>Return on Ad Spend</td><td>Revenue ÷ Ad Spend</td><td>Direct revenue from ads</td></tr>
+      <tr><td style="color:var(--yellow)">LTV</td><td>Lifetime Value</td><td>Avg Order × Frequency × Tenure</td><td>How valuable a customer is</td></tr>
+      <tr><td style="color:var(--purple)">CVR</td><td>Conversion Rate</td><td>Conversions ÷ Clicks × 100</td><td>Landing page effectiveness</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ======================== CALCULATOR ======================== -->
+<div class="section" id="calculator">
+  <div class="section-title">🧮 ROI <span>Calculator</span></div>
+  <div class="section-subtitle">Apna campaign data enter karo — sab calculate ho jayega</div>
+
+  <div class="calc-box">
+    <h3>📥 Campaign Data Enter Karo</h3>
+    <div class="input-row">
+      <div class="input-group">
+        <label>AD SPEND (₹)</label>
+        <input type="number" id="spend" placeholder="e.g. 10000">
+      </div>
+      <div class="input-group">
+        <label>TOTAL IMPRESSIONS</label>
+        <input type="number" id="impressions" placeholder="e.g. 50000">
+      </div>
+      <div class="input-group">
+        <label>TOTAL CLICKS</label>
+        <input type="number" id="clicks" placeholder="e.g. 750">
+      </div>
+      <div class="input-group">
+        <label>CONVERSIONS</label>
+        <input type="number" id="conversions" placeholder="e.g. 25">
+      </div>
+      <div class="input-group">
+        <label>REVENUE EARNED (₹)</label>
+        <input type="number" id="revenue" placeholder="e.g. 45000">
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">⚡ Calculate Now</button>
+
+    <div class="results" id="results">
+      <div class="result-item"><div class="result-label">CPC</div><div class="result-value" id="r-cpc" style="color:var(--accent)">—</div></div>
+      <div class="result-item"><div class="result-label">CTR</div><div class="result-value" id="r-ctr" style="color:var(--green)">—</div></div>
+      <div class="result-item"><div class="result-label">CPM</div><div class="result-value" id="r-cpm" style="color:var(--yellow)">—</div></div>
+      <div class="result-item"><div class="result-label">CVR</div><div class="result-value" id="r-cvr" style="color:var(--purple)">—</div></div>
+      <div class="result-item"><div class="result-label">CAC</div><div class="result-value" id="r-cac" style="color:var(--red)">—</div></div>
+      <div class="result-item"><div class="result-label">ROAS</div><div class="result-value" id="r-roas" style="color:var(--accent)">—</div></div>
+      <div class="result-item"><div class="result-label">ROI %</div><div class="result-value" id="r-roi" style="color:var(--green)">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== WEBSITE GROWTH ======================== -->
+<div class="section" id="website">
+  <div class="section-title">🌐 Website Popular <span>Kaise Banao</span></div>
+  <div class="section-subtitle">Technical + marketing changes jo actually kaam karti hain</div>
+
+  <div class="section-title" style="font-size:16px; color:var(--accent); margin-bottom:12px;">🔧 Technical Changes</div>
+  <div class="strategy-item">
+    <div class="strategy-num">⚡</div>
+    <div class="strategy-content">
+      <h4>Page Speed Optimize Karo</h4>
+      <p>Core Web Vitals fix karo. LCP &lt;2.5s, FID &lt;100ms, CLS &lt;0.1. Image compression (WebP format), lazy loading, CDN use karo. Google PageSpeed Insights free tool hai.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">📱</div>
+    <div class="strategy-content">
+      <h4>Mobile-First Design</h4>
+      <p>India mein 75%+ traffic mobile se aata hai. Responsive design, touch-friendly buttons (min 44px), aur fast mobile load time zaroori hai.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">🔍</div>
+    <div class="strategy-content">
+      <h4>On-Page SEO</h4>
+      <p>Title tags, meta descriptions, H1-H6 structure, keyword placement, internal linking, schema markup. Har page ka ek clear target keyword hona chahiye.</p>
+    </div>
+  </div>
+
+  <div class="section-title" style="font-size:16px; color:var(--green); margin-top:20px; margin-bottom:12px;">📣 Marketing Changes</div>
+  <div class="strategy-item">
+    <div class="strategy-num">✍️</div>
+    <div class="strategy-content">
+      <h4>Content Strategy (Blog/Video)</h4>
+      <p>Har week 2 blog posts ya videos. Long-tail keywords target karo. "How to" aur "Best X for Y" type content Google mein fast rank karta hai.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">🔗</div>
+    <div class="strategy-content">
+      <h4>Backlink Building</h4>
+      <p>Guest posting, HARO (Help a Reporter Out), directory listings, aur broken link building. 10 quality backlinks &gt; 1000 spammy links.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">📧</div>
+    <div class="strategy-content">
+      <h4>Email List Build Karo</h4>
+      <p>Lead magnet (free PDF/checklist) do, email collect karo. Email marketing ka ROI sabse highest hota hai — ₹1 invest = ₹36+ return average.</p>
+    </div>
+  </div>
+  <div class="strategy-item">
+    <div class="strategy-num">🔄</div>
+    <div class="strategy-content">
+      <h4>Retargeting Ads Lagao</h4>
+      <p>Jo log website visit kar chuke hain unhe Facebook/Google par dobara ads dikhao. 3–5x better conversion rate hoti hai fresh audience ke comparison mein.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== WEB PROJECTS ======================== -->
+<div class="section" id="projects">
+  <div class="section-title">💻 Web Programming <span>Projects</span></div>
+  <div class="section-subtitle">Traffic analysis & ad metrics pe based coding projects banao — portfolio ke liye</div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h3>Analytics Dashboard <span class="badge badge-green">Beginner</span></h3>
+      <p>HTML + CSS + JS se ek dashboard banao jo fake traffic data show kare. Charts, graphs, bounce rate, session duration — sab visualize karo. Library: Chart.js</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧮</div>
+      <h3>ROI/CPC Calculator App <span class="badge badge-green">Beginner</span></h3>
+      <p>React mein ek calculator banao jahan user ad spend, clicks, conversions enter kare aur sab metrics calculate ho. localStorage mein save karo history.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔍</div>
+      <h3>Keyword Research Tool <span class="badge badge-yellow">Intermediate</span></h3>
+      <p>RapidAPI se keyword data fetch karo, search volume aur competition score show karo. Node.js backend + React frontend. API ke saath REST calls practice hogi.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <h3>SEO Audit Chrome Extension <span class="badge badge-yellow">Intermediate</span></h3>
+      <p>Browser extension banao jo current page ka SEO score bataye — meta tags, H1, image alt text, page speed hints. Manifest V3 use karo.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h3>Traffic Tracker (Full Stack) <span class="badge badge-red">Advanced</span></h3>
+      <p>Node.js + MongoDB + React. User apni website ka traffic data manually log kare ya Google Analytics API se fetch ho. Charts, date filters, export to CSV.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <h3>Ad Campaign Manager <span class="badge badge-red">Advanced</span></h3>
+      <p>Facebook Marketing API ya Google Ads API integrate karo. Campaigns list karo, stats dekho, budget adjust karo — ek unified dashboard. Great portfolio project!</p>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <h4>🚀 Project Roadmap (3 Mahine)</h4>
+    <p>
+      <strong style="color:var(--text)">Month 1:</strong> ROI Calculator + Analytics Dashboard (HTML/CSS/JS/React basic)<br>
+      <strong style="color:var(--text)">Month 2:</strong> Keyword Tool + SEO Extension (APIs, Chrome Extensions, Node.js intro)<br>
+      <strong style="color:var(--text)">Month 3:</strong> Full Stack Traffic Tracker (MERN stack, authentication, real API integration)
+    </p>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title" style="font-size:18px;">Tech Stack <span>Suggestions</span></div>
+  <div class="grid-3">
+    <div class="metric-card">
+      <div class="metric-label">Frontend</div>
+      <div class="metric-value" style="font-size:18px; color:var(--accent)">React + Tailwind</div>
+      <div class="metric-desc">Charts: Recharts ya Chart.js</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Backend</div>
+      <div class="metric-value" style="font-size:18px; color:var(--green)">Node + Express</div>
+      <div class="metric-desc">REST APIs, JWT Auth</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Database</div>
+      <div class="metric-value" style="font-size:18px; color:var(--yellow)">MongoDB / Firebase</div>
+      <div class="metric-desc">Free tier available</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById(id).classList.add('active');
+  }
+
+  function calculate() {
+    const spend = parseFloat(document.getElementById('spend').value) || 0;
+    const impressions = parseFloat(document.getElementById('impressions').value) || 0;
+    const clicks = parseFloat(document.getElementById('clicks').value) || 0;
+    const conversions = parseFloat(document.getElementById('conversions').value) || 0;
+    const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+
+    if (!spend || !clicks) { alert('Ad Spend aur Clicks zaroori hain!'); return; }
+
+    const cpc = (spend / clicks).toFixed(2);
+    const ctr = impressions ? ((clicks / impressions) * 100).toFixed(2) + '%' : 'N/A';
+    const cpm = impressions ? ((spend / impressions) * 1000).toFixed(2) : 'N/A';
+    const cvr = clicks ? ((conversions / clicks) * 100).toFixed(2) + '%' : 'N/A';
+    const cac = conversions ? '₹' + (spend / conversions).toFixed(0) : 'N/A';
+    const roas = spend ? (revenue / spend).toFixed(2) + 'x' : 'N/A';
+    const roi = spend ? (((revenue - spend) / spend) * 100).toFixed(1) + '%' : 'N/A';
+
+    document.getElementById('r-cpc').textContent = '₹' + cpc;
+    document.getElementById('r-ctr').textContent = ctr;
+    document.getElementById('r-cpm').textContent = cpm !== 'N/A' ? '₹' + cpm : 'N/A';
+    document.getElementById('r-cvr').textContent = cvr;
+    document.getElementById('r-cac').textContent = cac;
+    document.getElementById('r-roas').textContent = roas;
+    document.getElementById('r-roi').textContent = roi;
+
+    const resultsEl = document.getElementById('results');
+    resultsEl.classList.add('show');
+
+    // Color ROI based on value
+    const roiVal = parseFloat(roi);
+    document.getElementById('r-roi').style.color = roiVal > 200 ? 'var(--green)' : roiVal > 0 ? 'var(--yellow)' : 'var(--red)';
+  }
+</script>
+
+</body>
+</html>
